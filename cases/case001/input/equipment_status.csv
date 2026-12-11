@@ -1,0 +1,5 @@
+event_id,ts,equipment_id,status,note
+ST-0001,2026-03-02T06:00:00,ETCH-07,UP,shift start check
+ST-0002,2026-03-02T10:15:00,ETCH-07,FAULT,RF generator reflected-power alarm
+ST-0003,2026-03-02T14:30:00,ETCH-07,CLEARED,RF generator replaced; qual wafer passed
+ST-0004,2026-03-02T06:00:00,CMP-02,UP,shift start check

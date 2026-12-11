@@ -1,0 +1,9 @@
+[project]
+name = "lot-trace-bench"
+version = "0.1.0"
+description = "Synthetic benchmark for tracing lots affected by an equipment fault"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,4 @@
+event_id,ts,equipment_id,status,note
+ST-0201,2026-05-12T06:00:00,LITH-04,UP,shift start check
+ST-0202,2026-05-12T10:00:00,LITH-04,FAULT,stage focus error
+ST-0203,2026-05-12T12:00:00,LITH-04,CLEARED,stage recalibrated; overlay qual passed

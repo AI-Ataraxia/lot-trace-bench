@@ -1,0 +1,3 @@
+event_id,ts,from_lot,to_lot,qty,transfer_type
+MT-0101,2026-04-07T11:30:00,LOT-E,LOT-E1,8,SPLIT
+MT-0102,2026-04-07T14:00:00,LOT-G,LOT-G1,10,SPLIT

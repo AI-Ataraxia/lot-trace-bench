@@ -1,0 +1,4 @@
+event_id,ts,equipment_id,status,note
+ST-0401,2026-07-21T06:00:00,WET-02,UP,shift start check
+ST-0402,2026-07-21T07:00:00,WET-02,FAULT,bath temperature over limit
+ST-0403,2026-07-21T08:00:00,WET-02,CLEARED,heater controller replaced; bath requalified

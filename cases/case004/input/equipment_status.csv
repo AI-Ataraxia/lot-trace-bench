@@ -1,0 +1,9 @@
+event_id,ts,equipment_id,status,note
+ST-0301,2026-06-03T06:00:00,ETCH-07,UP,shift start check
+ST-0302,2026-06-03T08:00:00,ETCH-07,FAULT,endpoint detector dropout
+ST-0303,2026-06-03T09:00:00,ETCH-07,CLEARED,detector reseated; qual passed
+ST-0304,2026-06-03T15:00:00,ETCH-07,FAULT,endpoint detector dropout recurred
+ST-0305,2026-06-03T16:00:00,ETCH-07,CLEARED,detector replaced; qual passed
+ST-0306,2026-06-03T06:00:00,CVD-05,UP,shift start check
+ST-0307,2026-06-03T10:00:00,CVD-05,FAULT,MFC flow out of tolerance
+ST-0308,2026-06-03T11:30:00,CVD-05,CLEARED,MFC replaced; film thickness qual passed
