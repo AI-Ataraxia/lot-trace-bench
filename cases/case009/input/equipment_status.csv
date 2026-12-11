@@ -1,0 +1,4 @@
+event_id,ts,equipment_id,status,note
+ST-0801,2026-11-03 06:00,DEP-05,UP,shift start check
+ST-0802,2026-11-03T10:00:00Z,DEP-05,FAULT,heater zone 3 open circuit
+ST-0803,2026-11-03 12:00:00,DEP-05,CLEARED,heater replaced; uniformity qual passed

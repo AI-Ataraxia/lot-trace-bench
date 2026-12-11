@@ -74,3 +74,80 @@ def test_shortest_chain_wins_on_equal_exposure_time(traced):
     r = traced("case005")
     assert r.in_scope["POOL-Y"] == ("2026-07-21T10:00:00", ["ST-0402", "EU-0401", "MT-0406"])
     assert "LOT-Z" not in r.in_scope and "LOT-Z0" not in r.in_scope
+
+
+# --- case006: rework loop
+
+def test_rework_return_exposes_parent_from_merge_time(traced):
+    exposed_at, chain = traced("case006").in_scope["LOT-K"]
+    assert exposed_at == "2026-08-04T12:15:00"
+    assert chain == ["ST-0502", "EU-0502", "MT-0503"]
+
+
+def test_child_split_before_rework_returned_stays_clean(traced):
+    r = traced("case006")
+    assert "LOT-K2" not in r.in_scope
+    assert "LOT-K3" in r.in_scope
+
+
+def test_cycle_does_not_rewrite_direct_chain(traced):
+    # LOT-K -> LOT-K-RW -> LOT-K is a loop; LOT-K-RW keeps its own direct exposure.
+    assert traced("case006").in_scope["LOT-K-RW"] == ("2026-08-04T10:30:00", ["ST-0502", "EU-0502"])
+
+
+# --- case007: deep genealogy
+
+def test_exposure_reaches_the_seventh_generation(traced):
+    r = traced("case007")
+    assert all(f"LOT-N{i}" in r.in_scope for i in range(7))
+    assert len(r.in_scope["LOT-N6"][1]) == 8
+
+
+def test_earlier_inherited_exposure_beats_later_direct(traced):
+    exposed_at, chain = traced("case007").in_scope["LOT-N6"]
+    assert exposed_at == "2026-09-15T14:00:00"
+    assert "EU-0602" not in chain
+
+
+def test_earlier_direct_exposure_beats_later_inherited(traced):
+    assert traced("case007").in_scope["LOT-J"] == ("2026-09-15T15:00:00", ["ST-0604", "EU-0603"])
+
+
+def test_pre_exposure_side_branch_merged_back_stays_clean(traced):
+    assert "LOT-B1" not in traced("case007").in_scope
+
+
+# --- case008: downstream fault, no equipment carryover
+
+def test_healthy_tool_does_not_carry_exposure(traced):
+    assert "LOT-Q" not in traced("case008").in_scope
+
+
+def test_downstream_fault_alone_exposes(traced):
+    r = traced("case008")
+    assert r.in_scope["LOT-R"] == ("2026-10-06T13:40:00", ["ST-0705", "EU-0705"])
+    assert "LOT-S" not in r.in_scope
+
+
+def test_lot_hit_by_both_faults_keeps_first(traced):
+    assert traced("case008").in_scope["LOT-P"][1] == ["ST-0702", "EU-0701"]
+
+
+# --- case009: timestamp formats and offsets
+
+def test_offsets_are_converted_to_utc(traced):
+    r = traced("case009")
+    assert r.in_scope["LOT-T1"][0] == "2026-11-03T11:30:00"  # 13:30+02:00
+    assert r.in_scope["LOT-T2"][0] == "2026-11-03T10:30:00"  # 07:30-03:00
+    assert "LOT-T3" not in r.in_scope                         # 11:00-02:00 = 13:00Z, after clearance
+
+
+def test_transfer_times_compared_in_utc(traced):
+    r = traced("case009")
+    assert "LOT-U1" in r.in_scope     # 08:00-05:00 = 13:00Z, after pool exposed at 12:30Z
+    assert "LOT-T2A" not in r.in_scope  # 12:15+02:00 = 10:15Z, before LOT-T2 exposed at 10:30Z
+
+
+def test_mixed_formats_parse_to_same_window(traced):
+    (w,) = traced("case009").windows
+    assert (w.start_ts, w.end_ts) == ("2026-11-03T10:00:00", "2026-11-03T12:00:00")

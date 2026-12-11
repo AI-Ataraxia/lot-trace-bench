@@ -1,0 +1,5 @@
+event_id,ts,equipment_id,status,note
+ST-0501,2026-08-04T06:00:00,FURN-02,UP,shift start check
+ST-0502,2026-08-04T10:00:00,FURN-02,FAULT,thermocouple drift
+ST-0503,2026-08-04T12:00:00,FURN-02,CLEARED,thermocouple replaced; temperature profile requalified
+ST-0504,2026-08-04T06:00:00,ETCH-09,UP,shift start check

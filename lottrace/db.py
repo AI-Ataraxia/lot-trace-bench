@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import csv
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA = """
@@ -45,9 +45,22 @@ TABLES = {
 }
 
 
+class InputError(ValueError):
+    """Raised when a case's CSVs are malformed. The message names file and row."""
+
+
 def _normalize_ts(value: str) -> str:
-    # Parse then re-emit so lexical comparison in SQL equals time comparison.
-    return datetime.fromisoformat(value.strip()).strftime("%Y-%m-%dT%H:%M:%S")
+    """Return the instant as naive UTC 'YYYY-MM-DDTHH:MM:SS'.
+
+    Accepts any ISO 8601 form Python understands ('T' or space separator,
+    optional seconds, 'Z' or +HH:MM offsets). Offsets are converted to UTC;
+    timestamps without one are taken to be UTC already. Re-emitting one fixed
+    format makes lexical comparison in SQL equal time comparison.
+    """
+    dt = datetime.fromisoformat(value.strip())
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
+    return dt.strftime("%Y-%m-%dT%H:%M:%S")
 
 
 def load_case(input_dir: str | Path, db_path: str = ":memory:") -> sqlite3.Connection:
@@ -55,23 +68,37 @@ def load_case(input_dir: str | Path, db_path: str = ":memory:") -> sqlite3.Conne
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
-    for table, (filename, columns, ts_cols) in TABLES.items():
-        path = input_dir / filename
-        with path.open(newline="") as fh:
-            reader = csv.DictReader(fh)
-            missing = set(columns) - set(reader.fieldnames or [])
-            if missing:
-                raise ValueError(f"{path}: missing columns {sorted(missing)}")
-            rows = []
-            for row in reader:
-                values = {c: (row[c] or "").strip() for c in columns}
-                for c in ts_cols:
-                    values[c] = _normalize_ts(values[c])
-                rows.append(tuple(values[c] for c in columns))
-        placeholders = ", ".join("?" for _ in columns)
-        try:
-            conn.executemany(f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders})", rows)
-        except sqlite3.IntegrityError as exc:
-            raise ValueError(f"{path}: {exc}") from exc
+    seen_ids: dict[str, str] = {}  # event_id -> file it first appeared in
+    try:
+        for table, (filename, columns, ts_cols) in TABLES.items():
+            path = input_dir / filename
+            if not path.is_file():
+                raise InputError(f"{filename}: file not found in {input_dir}")
+            insert = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join('?' for _ in columns)})"
+            with path.open(newline="") as fh:
+                reader = csv.DictReader(fh)
+                missing = set(columns) - set(reader.fieldnames or [])
+                if missing:
+                    raise InputError(f"{filename}: missing columns {sorted(missing)}")
+                for line_no, row in enumerate(reader, start=2):
+                    values = {c: (row[c] or "").strip() for c in columns}
+                    where = f"{filename} line {line_no} ({values['event_id'] or 'no event_id'})"
+                    if not values["event_id"]:
+                        raise InputError(f"{where}: empty event_id")
+                    if values["event_id"] in seen_ids:
+                        raise InputError(f"{where}: duplicate event_id, already used in {seen_ids[values['event_id']]}")
+                    seen_ids[values["event_id"]] = filename
+                    for c in ts_cols:
+                        try:
+                            values[c] = _normalize_ts(values[c])
+                        except ValueError:
+                            raise InputError(f"{where}: invalid timestamp in {c}: {values[c]!r}") from None
+                    try:
+                        conn.execute(insert, tuple(values[c] for c in columns))
+                    except sqlite3.IntegrityError as exc:
+                        raise InputError(f"{where}: {exc}") from None
+    except Exception:
+        conn.close()
+        raise
     conn.commit()
     return conn

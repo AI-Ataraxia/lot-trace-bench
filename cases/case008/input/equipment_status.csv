@@ -1,0 +1,8 @@
+event_id,ts,equipment_id,status,note
+ST-0701,2026-10-06T06:00:00,ETCH-07,UP,shift start check
+ST-0702,2026-10-06T08:00:00,ETCH-07,FAULT,chuck helium leak
+ST-0703,2026-10-06T09:00:00,ETCH-07,CLEARED,chuck seal replaced; qual passed
+ST-0704,2026-10-06T06:00:00,CMP-03,UP,shift start check
+ST-0705,2026-10-06T13:00:00,CMP-03,FAULT,slurry flow interlock
+ST-0706,2026-10-06T14:00:00,CMP-03,CLEARED,slurry pump replaced; removal-rate qual passed
+ST-0707,2026-10-06T06:00:00,CLEAN-01,UP,shift start check

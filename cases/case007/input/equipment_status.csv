@@ -1,0 +1,6 @@
+event_id,ts,equipment_id,status,note
+ST-0601,2026-09-15T06:00:00,IMP-04,UP,shift start check
+ST-0602,2026-09-15T07:00:00,IMP-04,FAULT,dose integrator error
+ST-0603,2026-09-15T08:00:00,IMP-04,CLEARED,integrator replaced; dose qual passed
+ST-0604,2026-09-15T15:00:00,IMP-04,FAULT,dose integrator error recurred
+ST-0605,2026-09-15T16:00:00,IMP-04,CLEARED,controller board replaced; dose qual passed

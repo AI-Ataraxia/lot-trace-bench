@@ -4,6 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
+import sys
+
+from .db import InputError
 from .trace import TraceResult, trace_case
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,7 +58,11 @@ def main(argv: list[str] | None = None) -> int:
         input_dir = CASES_DIR / args.case / "input"
     else:
         input_dir = args.input_dir
-    result = trace_case(input_dir)
+    try:
+        result = trace_case(input_dir)
+    except InputError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     if args.command == "demo" and not args.json:
         print(f"Case: {input_dir.relative_to(ROOT)}\n")
     print(to_json(result) if args.json else format_result(result))

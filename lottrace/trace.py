@@ -104,8 +104,13 @@ def trace(conn: sqlite3.Connection) -> TraceResult:
     ).fetchall()
     # Iterate to a fixpoint so same-timestamp chains (A->B and B->C at one ts) resolve
     # whatever order the rows are in.
-    changed = True
+    # A best chain never visits a lot twice, so it settles within len(transfers) + 1
+    # passes (as in Bellman-Ford). Going past that means a cycle is being chased forever.
+    changed, passes = True, 0
     while changed:
+        passes += 1
+        if passes > len(transfers) + 1:
+            raise RuntimeError("exposure propagation did not converge; check the chain comparison")
         changed = False
         for t in transfers:
             src = exposed.get(t["from_lot"])
