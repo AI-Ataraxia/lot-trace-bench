@@ -1,0 +1,13 @@
+event_id,ts,equipment_id,status,note
+ST-0901,2026-12-01T09:00:00,PVD-01,FAULT,target arcing; first status row ever logged for this tool
+ST-0902,2026-12-01T10:00:00,PVD-01,CLEARED,target replaced; qual passed
+ST-0903,2026-12-01T08:00:00,PVD-02,CLEARED,clearance logged without any preceding fault
+ST-0904,2026-12-01T08:30:00,PVD-02,UP,routine check
+ST-0905,2026-12-01T11:00:00,PVD-03,FAULT,shutter interlock
+ST-0906,2026-12-01T11:30:00,PVD-03,UP,interlock reset; tool released
+ST-0907,2026-12-01T12:00:00,PVD-03,CLEARED,engineering sign-off recorded
+ST-0908,2026-12-01T06:00:00,METRO-02,UP,shift start check
+ST-0909,2026-12-01T13:00:00,METRO-02,FAULT,stage calibration error
+ST-0910,2026-12-01T13:30:00,METRO-02,CLEARED,recalibrated
+ST-0911,2026-12-01T14:00:00,PVD-04,FAULT,chamber vacuum drift
+ST-0912,2026-12-01T16:00:00,PVD-04,CLEARED,pump serviced; qual passed

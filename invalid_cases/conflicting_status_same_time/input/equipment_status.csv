@@ -1,0 +1,5 @@
+event_id,ts,equipment_id,status,note
+ST-9001,2026-12-01T06:00:00,ETCH-01,UP,shift start check
+ST-9002,2026-12-01T08:00:00,ETCH-01,FAULT,RF alarm
+ST-9003,2026-12-01T09:00:00,ETCH-01,CLEARED,qual passed
+ST-9004,2026-12-01T09:00:00,ETCH-01,FAULT,second alarm logged at the clearance instant

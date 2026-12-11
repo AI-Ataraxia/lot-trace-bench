@@ -151,3 +151,46 @@ def test_transfer_times_compared_in_utc(traced):
 def test_mixed_formats_parse_to_same_window(traced):
     (w,) = traced("case009").windows
     assert (w.start_ts, w.end_ts) == ("2026-11-03T10:00:00", "2026-11-03T12:00:00")
+
+
+# --- case010: status sequencing
+
+def test_fault_as_first_status_row_opens_a_window(traced):
+    assert traced("case010").in_scope["LOT-AA"][1] == ["ST-0901", "EU-0901"]
+
+
+def test_clearance_without_fault_opens_nothing(traced):
+    r = traced("case010")
+    assert not [w for w in r.windows if w.equipment_id == "PVD-02"]
+    assert "LOT-AB" not in r.in_scope
+
+
+def test_first_non_fault_status_ends_window(traced):
+    r = traced("case010")
+    (w,) = [w for w in r.windows if w.equipment_id == "PVD-03"]
+    assert (w.clear_event_id, w.end_ts) == ("ST-0906", "2026-12-01T11:30:00")
+    assert "LOT-AD" in r.in_scope and "LOT-AC" not in r.in_scope
+
+
+def test_window_on_unused_tool_is_reported_but_exposes_nothing(traced):
+    r = traced("case010")
+    assert [w.fault_event_id for w in r.windows if w.equipment_id == "METRO-02"] == ["ST-0909"]
+    assert not any(c[0] == "ST-0909" for c in r.chains().values())
+
+
+def test_use_spanning_whole_window_exposed_from_fault(traced):
+    assert traced("case010").in_scope["LOT-AE"] == ("2026-12-01T14:00:00", ["ST-0911", "EU-0905"])
+
+
+# --- case011: chain extends the source's chosen chain; diamond
+
+def test_chain_extends_source_chain_not_a_shorter_side_path(traced):
+    r = traced("case011")
+    assert r.in_scope["LOT-X"][1] == ["ST-1002", "EU-1001", "MT-1001", "MT-1002", "MT-1003"]
+    assert r.in_scope["LOT-Y"] == ("2026-12-02T12:00:00", r.in_scope["LOT-X"][1] + ["MT-1004"])
+
+
+def test_diamond_decided_by_arrival_time_not_id(traced):
+    r = traced("case011")
+    assert r.in_scope["POOL-DD"] == ("2026-12-02T13:30:00", ["ST-1004", "EU-1003", "MT-1006", "MT-1007"])
+    assert "LOT-E0" not in r.in_scope

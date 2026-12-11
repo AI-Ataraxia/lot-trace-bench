@@ -25,8 +25,9 @@ def format_result(result: TraceResult) -> str:
         lines.append(f"  {w.equipment_id}: {w.start_ts} ({w.fault_event_id}) -> {end}")
     lines.append("")
     lines.append(f"In-scope lots ({len(result.in_scope)}):")
+    width = max((len(lot) for lot in result.in_scope), default=0)
     for lot, chain in result.chains().items():
-        lines.append(f"  {lot:<8} {' -> '.join(chain)}")
+        lines.append(f"  {lot:<{width}}  {' -> '.join(chain)}")
     return "\n".join(lines)
 
 

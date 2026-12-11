@@ -32,7 +32,7 @@ CREATE TABLE material_transfers (
     ts            TEXT NOT NULL,
     from_lot      TEXT NOT NULL,
     to_lot        TEXT NOT NULL,
-    qty           INTEGER NOT NULL,
+    qty           INTEGER NOT NULL CHECK (qty > 0),
     transfer_type TEXT NOT NULL CHECK (transfer_type IN ('SPLIT', 'MERGE')),
     CHECK (from_lot <> to_lot)
 );
@@ -97,6 +97,19 @@ def load_case(input_dir: str | Path, db_path: str = ":memory:") -> sqlite3.Conne
                         conn.execute(insert, tuple(values[c] for c in columns))
                     except sqlite3.IntegrityError as exc:
                         raise InputError(f"{where}: {exc}") from None
+        # Two different statuses for one tool at the same instant make the fault
+        # window depend on row order or ID order, so refuse them.
+        clash = conn.execute(
+            "SELECT equipment_id, ts, group_concat(event_id || '=' || status, ', ') AS events "
+            "FROM (SELECT * FROM equipment_status ORDER BY event_id) "
+            "GROUP BY equipment_id, ts HAVING COUNT(DISTINCT status) > 1 "
+            "ORDER BY equipment_id, ts LIMIT 1"
+        ).fetchone()
+        if clash:
+            raise InputError(
+                f"equipment_status.csv: conflicting statuses for {clash['equipment_id']} "
+                f"at {clash['ts']}: {clash['events']}"
+            )
     except Exception:
         conn.close()
         raise

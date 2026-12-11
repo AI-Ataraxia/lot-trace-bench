@@ -1,6 +1,12 @@
 {
   "method": "Each case is a minimal valid case with exactly one defect. The tracer must refuse it with an error naming the file and row.",
   "cases": {
+    "bad_timestamp": {
+      "error_contains": "equipment_status.csv line 4 (ST-9003): invalid timestamp in ts: '2026-12-01T25:00:00'"
+    },
+    "conflicting_status_same_time": {
+      "error_contains": "equipment_status.csv: conflicting statuses for ETCH-01 at 2026-12-01T09:00:00: ST-9003=CLEARED, ST-9004=FAULT"
+    },
     "duplicate_event_id": {
       "error_contains": "equipment_use.csv line 3 (EU-9001): duplicate event_id, already used in equipment_use.csv"
     },
@@ -10,20 +16,20 @@
     "end_not_after_start": {
       "error_contains": "equipment_use.csv line 2 (EU-9001): CHECK constraint failed"
     },
-    "unknown_status": {
-      "error_contains": "equipment_status.csv line 3 (ST-9002): CHECK constraint failed"
-    },
-    "self_transfer": {
-      "error_contains": "material_transfers.csv line 2 (MT-9001): CHECK constraint failed"
-    },
-    "bad_timestamp": {
-      "error_contains": "equipment_status.csv line 4 (ST-9003): invalid timestamp in ts: '2026-12-01T25:00:00'"
-    },
     "missing_column": {
       "error_contains": "material_transfers.csv: missing columns ['transfer_type']"
     },
     "missing_file": {
       "error_contains": "material_transfers.csv: file not found"
+    },
+    "qty_not_positive": {
+      "error_contains": "material_transfers.csv line 2 (MT-9001): CHECK constraint failed: qty > 0"
+    },
+    "self_transfer": {
+      "error_contains": "material_transfers.csv line 2 (MT-9001): CHECK constraint failed"
+    },
+    "unknown_status": {
+      "error_contains": "equipment_status.csv line 3 (ST-9002): CHECK constraint failed"
     }
   }
 }

@@ -1,0 +1,2 @@
+event_id,ts,from_lot,to_lot,qty,transfer_type
+MT-9001,2026-12-01T10:00:00,LOT-A,LOT-A1,5,SPLIT

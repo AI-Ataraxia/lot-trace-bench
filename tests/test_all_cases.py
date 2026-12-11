@@ -12,6 +12,7 @@ import pytest
 from conftest import CASES, KEYS_DIR, ROOT, input_dir, load_key
 from lottrace import trace_case
 from lottrace.db import TABLES, load_case
+from tools import oracle
 
 
 def test_every_case_has_a_key_and_every_key_a_case():
@@ -43,6 +44,25 @@ def test_matches_answer_key(case, traced):
     result = traced(case)
     assert result.chains() == key["in_scope"]
     assert [asdict(w) for w in result.windows] == key["fault_windows"]
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_independent_oracle_agrees_with_key(case):
+    key = load_key(case)
+    exposed, windows = oracle.trace(input_dir(case))
+    assert {lot: chain for lot, (_, chain) in exposed.items()} == key["in_scope"]
+    assert windows == key["fault_windows"]
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_chain_prefixes_are_reported_chains(case, traced):
+    """A lot's chain extends its source lot's reported chain, all the way back."""
+    conn = load_case(input_dir(case))
+    chains = traced(case).chains()
+    for lot, chain in chains.items():
+        for i in range(3, len(chain)):
+            t = conn.execute("SELECT from_lot FROM material_transfers WHERE event_id=?", (chain[i],)).fetchone()
+            assert chains[t["from_lot"]] == chain[:i], (lot, t["from_lot"])
 
 
 @pytest.mark.parametrize("case", CASES)
@@ -106,10 +126,12 @@ def test_demo_cli(case):
     key = load_key(case)
     out = subprocess.run([sys.executable, "-m", "lottrace", "demo", "--case", case],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    for lot, chain in key["in_scope"].items():
-        assert f"{lot:<8} {' -> '.join(chain)}" in out
-    for lot in key["out_of_scope"]:
-        assert f"  {lot} " not in out
+    printed = {}
+    for line in out.split("In-scope lots", 1)[1].splitlines()[1:]:
+        parts = line.split()
+        if len(parts) >= 2 and "->" in parts:
+            printed[parts[0]] = [p for p in parts[1:] if p != "->"]
+    assert printed == key["in_scope"]
 
 
 def test_demo_rejects_unknown_case():

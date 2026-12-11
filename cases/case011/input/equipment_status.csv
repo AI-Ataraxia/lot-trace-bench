@@ -1,0 +1,6 @@
+event_id,ts,equipment_id,status,note
+ST-1001,2026-12-02T06:00:00,DRY-01,UP,shift start check
+ST-1002,2026-12-02T07:00:00,DRY-01,FAULT,exhaust flow low
+ST-1003,2026-12-02T08:00:00,DRY-01,CLEARED,damper repaired; qual passed
+ST-1004,2026-12-02T10:00:00,DRY-01,FAULT,exhaust flow low recurred
+ST-1005,2026-12-02T11:00:00,DRY-01,CLEARED,fan motor replaced; qual passed
